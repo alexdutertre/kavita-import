@@ -19,15 +19,15 @@ services:
       - traefik.enable=true
       - traefik.http.routers.kavita-import-https.tls=true
       - traefik.http.routers.kavita-import-https.entrypoints=websecure
-      - traefik.http.routers.kavita-import-https.rule=Host(`kavita-import.ezhbasheil.ddnsfree.com`)
+      - traefik.http.routers.kavita-import-https.rule=Host(`import.ezhbasheil.ddnsfree.com`)
       - traefik.http.routers.kavita-import-https.tls.certresolver=letsencrypt
       - traefik.http.routers.kavita-import-https.middlewares=local-only@file
       - traefik.http.services.kavita-import.loadbalancer.server.port=8000
       - homepage.group=Media
       - homepage.name=Import Kavita
-      - homepage.icon=https://kavita-import.ezhbasheil.ddnsfree.com/static/favicon.svg
+      - homepage.icon=https://import.ezhbasheil.ddnsfree.com/static/favicon.svg
       - homepage.description=Ranger EPUB et CBZ dans Kavita avec leurs métadonnées
-      - homepage.href=https://kavita-import.ezhbasheil.ddnsfree.com
+      - homepage.href=https://import.ezhbasheil.ddnsfree.com
 
 networks:
   proxy:
