@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import Kavita</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Import Kavita</h1>
+  <span id="etat-kavita"></span>
+</header>
+<main>
+  <section id="depot">
+    <label id="zone" for="choix">
+      <strong>Déposer des EPUB ou CBZ ici</strong>
+      <span>ou cliquer pour choisir — rien n'est rangé avant validation</span>
+      <input id="choix" type="file" multiple accept=".epub,.cbz">
+    </label>
+    <progress id="envoi" max="1" value="0" hidden></progress>
+  </section>
+
+  <section id="lot" hidden>
+    <div class="titre-lot">
+      <h2>Lot <span id="lot-id"></span> — <span id="lot-etat"></span></h2>
+      <div>
+        <button id="valider" class="principal">Valider et ranger</button>
+        <button id="fermer">Fermer</button>
+        <button id="supprimer" class="danger">Supprimer le lot</button>
+      </div>
+    </div>
+    <div id="fichiers"></div>
+    <details id="journal-bloc"><summary>Journal</summary><pre id="journal"></pre></details>
+  </section>
+
+  <section id="historique">
+    <h2>Lots récents</h2>
+    <ul id="lots"></ul>
+  </section>
+</main>
+<template id="modele-fichier">
+  <article class="fichier">
+    <h3><span class="nom"></span> <span class="badge type"></span> <span class="badge statut"></span></h3>
+    <ul class="problemes"></ul>
+    <ul class="avertissements"></ul>
+    <div class="grille">
+      <label>Série <select class="serie"></select></label>
+      <label class="anilist">Fiche AniList <select class="propositions"></select></label>
+      <label class="anilist">Chercher sur AniList <input class="recherche" type="search" placeholder="titre puis Entrée"></label>
+      <label class="anilist">Dossier <input class="dossier"></label>
+      <label>Tome <input class="tome" type="number" step="0.1" min="0"></label>
+      <label>Traducteur <input class="traducteur"></label>
+      <label class="large">Nom final <input class="nom-final"></label>
+      <label class="case"><input type="checkbox" class="remplacer"> remplacer le fichier existant</label>
+      <label class="case"><input type="checkbox" class="ignorer"> ignorer ce fichier</label>
+    </div>
+    <p class="fiche"></p>
+  </article>
+</template>
+<script src="/static/app.js"></script>
+</body>
+</html>
