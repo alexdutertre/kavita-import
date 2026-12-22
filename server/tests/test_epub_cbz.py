@@ -59,3 +59,14 @@ def test_conversion(tmp_path):
         assert sorted(z.namelist())[:2] == ["001.jpg", "002.jpg"]
     c = kcbz.champs(kcbz.lire_comicinfo(str(out))[1])
     assert c["Summary"] == "Résumé du tome" and c["Year"] == "2023"
+
+
+def test_traducteur_hors_page_credits(tmp_path):
+    # « Translation: We... » dans le roman ne doit pas être pris pour un traducteur
+    src = epub(tmp_path / "a.epub", credit="“Grr.” Translation: We had no idea what any of this meant.")
+    assert kepub.infos(str(src))["traducteur"] is None
+
+
+def test_traducteur_page_copyright(tmp_path):
+    src = epub(tmp_path / "a.epub", credit="Copyright © 2024 Ryuyu. Translated by Kashi Kamitoma. Edited by Adam Haffen")
+    assert kepub.infos(str(src))["traducteur"] == "Kashi Kamitoma"

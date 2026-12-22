@@ -14,7 +14,8 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 # Même uid que le propriétaire de la bibliothèque sur le Pi
-RUN useradd --system --uid 1000 --create-home --home-dir /home/kimport --shell /usr/sbin/nologin kimport
+RUN groupadd --gid 1000 kimport \
+    && useradd --uid 1000 --gid 1000 --create-home --home-dir /home/kimport --shell /usr/sbin/nologin kimport
 COPY --chown=kimport . .
 USER kimport
 

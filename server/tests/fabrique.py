@@ -44,7 +44,7 @@ OPF = """<?xml version="1.0" encoding="utf-8"?>
 
 
 def epub(chemin, titre="Test Series, Vol. 3", editeur="Yen On", pages_texte=3, manga_pages=0, extra="",
-         credit="Translation by Jane Doe"):
+         credit="Copyright © 2024 Someone. Translation by Jane Doe"):
     items, spine, fichiers = [], [], {}
     for i in range(pages_texte):
         n = f"t{i}.xhtml"

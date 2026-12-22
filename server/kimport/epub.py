@@ -92,14 +92,24 @@ def pages_spine(z: zipfile.ZipFile, opf: str | None = None) -> list[tuple[str, s
 
 
 def traducteur_credite(z: zipfile.ZipFile) -> str | None:
-    """Traducteur indiqué sur la page de copyright (« Translation by X »), s'il y en a une."""
+    """Traducteur indiqué sur la page de copyright ou de crédits (« Translated by X »).
+
+    Seules ces pages sont lues : le texte du roman peut contenir « Translation: We had no idea... ».
+    """
+    motif = re.compile(r"\b(?:Translat(?:ion|ed) by|Translation:|Translator:|TRANSLATION:?)[ \t]*\n?[ \t]*"
+                       r"([A-Z](?:\.|[\w'-]+)(?:[ \t]+[A-Z](?:\.|[\w'-]+)){1,3})")
     for n in z.namelist():
         if not n.lower().endswith((".xhtml", ".html", ".htm")):
             continue
         t = html.unescape(re.sub(r"<[^>]+>", " ", z.read(n).decode("utf-8", "replace")))
-        m = re.search(r"\b(?:Translat(?:ion|ed) by|Translation:|TRANSLATION:?)\s+([A-Z][\w.'-]+(?: [A-Z][\w.'-]+){0,3})", t)
+        nom = n.lower().rsplit("/", 1)[-1]
+        page_credits = any(k in nom for k in ("copyright", "credit", "colophon", "legal")) or \
+            (len(t) < 6000 and re.search(r"©|\bCopyright\b|All rights reserved", t, re.I))
+        if not page_credits:
+            continue
+        m = motif.search(t)
         if m:
-            return m.group(1).strip()
+            return " ".join(m.group(1).split())
     return None
 
 

@@ -75,7 +75,7 @@ def journal(lot: dict, message: str) -> None:
 
 def supprimer(lot_id: str) -> None:
     lot = lire(lot_id)
-    if lot["etat"] in ("analyse", "traitement"):
+    if lot["etat"] in ("analyse", "traitement", "kavita"):
         raise RuntimeError("lot en cours")
     shutil.rmtree(dossier(lot_id))
 
@@ -353,6 +353,8 @@ def traiter(lot_id: str) -> None:
             traceback.print_exc()
         ecrire(lot)
     if faits:
+        lot["etat"] = "kavita"
+        ecrire(lot)
         finir_kavita(lot, faits, fiches)
     lot = lire(lot_id) | {"fichiers": lot["fichiers"]}
     if all(f["etat"] == "fait" or f.get("ignorer") for f in lot["fichiers"]):
@@ -391,7 +393,7 @@ def demarrer() -> None:
     for l in lister():
         if l["etat"] in ("analyse", "depot"):
             planifier("analyser", l["id"])
-        elif l["etat"] == "traitement":
+        elif l["etat"] in ("traitement", "kavita"):
             lot = lire(l["id"])
             lot["etat"] = "pret"
             journal(lot, "traitement interrompu (redémarrage) : relancer la validation")

@@ -1,11 +1,12 @@
 "use strict";
 const $ = (s, el = document) => el.querySelector(s);
 let lotCourant = null, minuteur = null, series = [];
-const ETATS = { depot: "envoi", analyse: "analyse en cours…", pret: "à valider", traitement: "rangement en cours…", fini: "terminé" };
+const ETATS = { depot: "envoi", analyse: "analyse en cours…", pret: "à valider", traitement: "rangement en cours…", kavita: "rangé — mise à jour de Kavita…", fini: "terminé" };
+const EN_COURS = ["depot", "analyse", "traitement", "kavita"];
 const TYPES = { ln: "light novel", manga: "manga", "manga-epub": "manga EPUB → CBZ" };
 
 async function api(chemin, options = {}) {
-  const r = await fetch(chemin, options);
+  const r = await fetch(chemin, { cache: "no-store", ...options });
   if (!r.ok) {
     let msg = r.statusText;
     try { msg = (await r.json()).detail || msg; } catch {}
@@ -67,10 +68,19 @@ async function ouvrir(id) {
 async function rafraichir() {
   clearTimeout(minuteur);
   if (!lotCourant) return;
-  const lot = await api(`/api/lots/${lotCourant}`);
-  afficher(lot);
-  if (["depot", "analyse", "traitement"].includes(lot.etat)) minuteur = setTimeout(rafraichir, 2000);
-  else chargerLots();
+  const id = lotCourant;
+  let lot = null;
+  try {
+    lot = await api(`/api/lots/${id}`);
+    if (id !== lotCourant) return;
+    afficher(lot);
+  } catch (e) {
+    console.error(e);
+  } finally {
+    // On continue à suivre le lot tant qu'il est en cours, même après une erreur passagère
+    if (id === lotCourant && (!lot || EN_COURS.includes(lot.etat))) minuteur = setTimeout(rafraichir, 2000);
+  }
+  if (lot && !EN_COURS.includes(lot.etat)) chargerLots();
 }
 
 function afficher(lot) {
@@ -79,7 +89,7 @@ function afficher(lot) {
   $("#lot-etat").textContent = ETATS[lot.etat] || lot.etat;
   const modifiable = lot.etat === "pret";
   $("#valider").disabled = !modifiable || !lot.fichiers.some(f => f.etat !== "fait" && !f.ignorer);
-  $("#supprimer").disabled = ["analyse", "traitement"].includes(lot.etat);
+  $("#supprimer").disabled = ["analyse", "traitement", "kavita"].includes(lot.etat);
   $("#journal").textContent = lot.journal.join("\n");
   // Ne pas reconstruire une carte pendant qu'on y tape
   if (document.activeElement?.closest?.(".fichier") && modifiable) return;
